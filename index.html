@@ -13,6 +13,32 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>html,body{margin:0}body{padding-top:env(safe-area-inset-top,0px)}</style>
+<meta name="tigers-version" content="f9e65198ccef">
+<script>
+// Home screen apps reopen the copy they already have, and GitHub Pages lets phones keep it for 10 minutes
+// (13 Dec 2026: Phil's phone kept showing 22 Nov as the last game after the app was fixed).
+// Each time the app opens or comes back on screen, ask the server for its version, skipping the phone's copy,
+// and load the new page if it has changed. It only tries each new version once, so it can never loop.
+(function () {
+  var mine = "f9e65198ccef", busy = false;
+  function check() {
+    if (busy || document.visibilityState === "hidden" || !window.fetch) return;
+    busy = true;
+    fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        var m = t.match(/name="tigers-version" content="([0-9a-f]+)"/);
+        if (m && m[1] !== mine && location.search.indexOf("v=" + m[1]) < 0)
+          location.replace(location.pathname + "?v=" + m[1] + location.hash);
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  check();
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+})();
+</script>
 <title>Moston Tigers Chargers</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;600;700&display=swap">
